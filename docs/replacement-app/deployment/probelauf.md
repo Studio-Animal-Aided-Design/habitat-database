@@ -42,6 +42,8 @@ Die A-Records in der aktiven DNS-Zone setzen. Mit `dig +short NS DOMAIN` den zus
 3. **An App senden** wählen. Im Dialog **App-Import bestätigen** die Mengen für neue, geänderte und entfernte Einträge sowie Hinweise prüfen. Manifest und Datenbestand festhalten. Beim erneuten Import eines identischen Snapshots werden null Änderungen erwartet. Bei unerwarteten Änderungen den Dialog abbrechen.
 4. Den geprüften Vorschau-Import ausdrücklich bestätigen. Danach Erfolgsmeldung, Importstatus und eine repräsentative Detailseite prüfen. Screenshots von Dry-Run und Ergebnis ohne Token oder Passwort sichern. Für das vorbereitete Produktionspaket den Operator-Import aus der Installationsanleitung verwenden.
 
+Bei HTTP 401 unter **App-Verbindung** die Vorschau-URL und den für diese Umgebung ausgegebenen Import-Token prüfen. Ein früher gespeicherter Schlüsselbund-Token hat Vorrang vor einem per Umgebung bereitgestellten Token. Für den Kundentermin nach dem Wechsel auf die Ziel-URL den zugehörigen Token über **Verbindung testen** prüfen. Bei vorbereiteten CSVs kann das Inventar fehlende Excel-Dateien melden, obwohl der Dry-Run alle CSVs annimmt.
+
 Wenn der Converter ein gültiges Zertifikat ablehnt, zunächst Hostname und Aussteller in einem Browser sowie auf dem Mac den Vertrauensspeicher prüfen. Der Python-API-Client auf dem Probe-Mac benötigte das System-CA-Bundle `/etc/ssl/cert.pem` über `SSL_CERT_FILE`. Die TLS-Prüfung bleibt dabei aktiv. Für die Abnahme den Verbindungstest mit dem tatsächlich eingesetzten macOS-Paket durchführen.
 
 ## Protokoll zum Ausfüllen während der Installation
@@ -56,7 +58,7 @@ Wenn der Converter ein gültiges Zertifikat ablehnt, zunächst Hostname und Auss
 | RC-Login und Produktionssperre | Offen | Offen |
 | Postgres intern erreichbar, extern geschlossen | Offen | Offen |
 | Datenmanifest, Zählwerte, Dry-Run/Apply/Repeat | Offen | Offen |
-| Nativer Converter, Version, Dry-Run und Apply | Offen | Offen |
+| Nativer Converter, Version, Dry-Run und Apply | 0.1.5 auf macOS arm64, zehn synthetische CSVs. Dry-Run ohne Änderungen und Hinweise, Apply erfolgreich. | Mit Kunden-URL, vorgesehenem Mac und freigegebenem Testdatensatz wiederholen. |
 | Seitenprüfung, Restart, Rollback | Offen | Offen |
 | Dauer, Abweichungen und Übergabe | Offen | Offen |
 
