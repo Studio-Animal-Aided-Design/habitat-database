@@ -17,35 +17,34 @@ Ein erfolgreicher Health-Response ist nur eine technische Stichprobe. Nach Deplo
 
 ## Geprüften Release aktualisieren
 
-Vor einem Update Release-Commit, Änderungen am Datenbankschema, Migrationskompatibilität und Rollback-Pfad prüfen. Eine Anwendungs-Rückkehr auf alten Code macht eine Datenbankmigration nicht rückgängig. Bei reinem Anwendungsupdate:
+Vor dem Update aktuellen Commit, aktive Image-ID, bisherigen eindeutigen Image-Tag und Datenmanifest dokumentieren. Die frühere Image-Version verfügbar halten. Migrationen und ihre Rückwärtskompatibilität prüfen. Vor Migration oder Datenimport klären, wie die betroffene Datenbank bei einem Fehler wiederhergestellt werden kann.
+
+Den neuen Commit auschecken, in `.env` dessen eigenen Image-Tag setzen und das Web-Image einmal bauen. Bei Datenbankmigrationen auch das passende Tools-Image bauen. Auf einem neuen Host den aktuellen Ordner, die Compose-Projektkennung und die getrennten Umgebungsdateien vor dem Start prüfen.
 
 ```bash
-git fetch --prune
-git checkout RELEASE_COMMIT
-docker compose build preview-app production-app
-docker compose up -d --no-deps preview-app production-app
-docker compose ps
+docker compose config --quiet
+docker compose build preview-app
+docker compose up -d --no-deps --no-build --wait preview-app
 ```
 
-Anschließend beide Health-Endpunkte, Preview-Zugangsschutz und repräsentative Seiten prüfen. Wenn neue Migrationen erforderlich sind, diese bewusst vor dem App-Wechsel pro Umgebung durchführen und den Datenbank-Rollback gesondert planen. Den freigegebenen Commit und das Prüfergebnis dokumentieren.
+RC nach dem Update gegen die Release-Checkliste prüfen. Nach Freigabe auf diesem Host dieselbe Image-ID für Produktion verwenden. Fehlt das Image, zuerst den geprüften Build oder Registry-Digest bereitstellen. Für den Wechsel Produktionsmigrationen und Datenimport gemäß Release-Entscheidung ausführen. Danach die App mit `docker compose up -d --no-deps --no-build --wait production-app` umstellen und die Zieladresse prüfen. Bei einer noch gesperrten Umgebung Caddy weiterhin mit der Vorschaltdatei betreiben.
 
 ## Neustart und Anwendungs Rollback
 
-Für einen gewöhnlichen Neustart:
+Bei einem Fehler zuerst `docker compose ps` sowie die Logs des betroffenen Dienstes prüfen. Einen gewöhnlichen Neustart nur für den betroffenen Dienst ausführen. Datenbank, TLS und App getrennt überprüfen.
 
 ```bash
-docker compose restart caddy preview-app production-app
+docker compose restart preview-app
+docker compose ps
 ```
 
-Bei einem Anwendungsfehler kann auf einen zuvor akzeptierten, zum aktuellen Datenbankschema kompatiblen Commit zurückgegangen werden:
+Für einen App-Rollback zuerst die Kompatibilität zum aktuellen Datenbankschema bestätigen. Den zuvor aufgezeichneten Image-Tag in `.env` setzen. Den Rollback für den betroffenen Dienst ausführen, hier am Beispiel RC.
 
 ```bash
-git checkout PREVIOUS_ACCEPTED_COMMIT
-docker compose build preview-app production-app
-docker compose up -d --no-deps preview-app production-app
+docker compose up -d --no-deps --no-build --wait preview-app
 ```
 
-Danach dieselben Außenprüfungen wie nach einem Update wiederholen. Bei Schema-Inkompatibilität nicht blind zurückwechseln; zuerst Incident und Migrationspfad entscheiden. Weder `docker compose down -v` noch das Löschen eines Volumes ist ein normaler Neustart oder Anwendungs-Rollback.
+Anschließend Health, Login, Datenzählwerte und eine repräsentative Seite erneut prüfen. Ein App-Rollback setzt weder eine Migration noch importierte Daten zurück. Bei nicht kompatiblem Schema die Fehlerbehebung oder Wiederherstellung mit dem Betreiber abstimmen. Muss die öffentliche Produktion vorübergehend gesperrt werden, die Caddy-Vorschaltkonfiguration aus der Installationsanleitung aktivieren.
 
 ## Datenbank Wiederaufbau aus freigegebenen CSVs
 

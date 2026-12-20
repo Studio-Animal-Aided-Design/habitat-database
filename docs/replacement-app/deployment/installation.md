@@ -10,6 +10,10 @@ Der Vertragsinhaber oder die benannte Betriebsverantwortung muss in #117 den kon
 
 Für einen reinen Entwicklungstest von #105 genügen lokale Platzhalter und eine Test-VM; echte Kundenverträge, Domains oder Zugangsdaten sind dafür nicht erforderlich. Eine lokale Prüfung ersetzt weder TLS- noch Netz- oder Standortnachweise der späteren Bereitstellung.
 
+## Generalprobe im eigenen IONOS-Konto
+
+Der [IONOS-Probelauf](probelauf.md) beschreibt den Abgleich beider Verträge, die Abfolge für den Kundentermin und das Ausführungsprotokoll.
+
 ## Lokale Generalprobe vor IONOS
 
 Im Repository-Hauptverzeichnis lässt sich derselbe Web- und Migrations-Container mit einer neuen lokalen PostgreSQL-Datenbank prüfen. Benötigt werden eine laufende lokale Docker Engine, Compose ab Version 2.24.4 und Python mit den Abhängigkeiten aus `requirements-converter.txt`. Die lokale Overlay-Datei ersetzt das Profil der Produktionswerkzeuge ausdrücklich, damit `--profile ops` ausschließlich die lokalen Migrationswerkzeuge aktiviert. Die Images verwenden Node 24.13.0; vor dem Web-Build werden die Lockfiles von Web-App und Datenbankpaket separat installiert.
@@ -72,7 +76,7 @@ Den verwendeten Commit, die Freigabe und den Betreiber in #117 dokumentieren. Ni
 
 Die fünf Beispiel-Umgebungsdateien kopieren, Domains, ACME-Kontakt, unterschiedliche Datenbank-Passwörter, Preview-Zugangsschutz und je Umgebung einen Import-Token-Hash nach „Konfiguration“ eintragen. Die Dateien bleiben auf dem Server und werden nicht committet. Vor dem Start müssen Preview- und Produktions-Datenbankpasswörter jeweils zwischen `POSTGRES_PASSWORD` und `DATABASE_URL` übereinstimmen. Die Klartext-Import-Tokens werden getrennt und sicher an den Converter-Arbeitsplatz übergeben; sie gehören nicht auf den Server oder in das Repository.
 
-Die Produktionsdomain darf erst nach der Freigabe in #115 öffentlich auf den Server zeigen. Bis dahin kann die Produktions-App intern aufgebaut und geprüft werden; der öffentliche Produktionszugang ist kein Installationsschritt vor der Abnahme. Für die Preview muss die freigegebene Domain bereits korrekt auf den Server zeigen, damit Caddy ein gültiges Zertifikat beziehen kann.
+Die zwei für die Probe freigegebenen Hostnamen dürfen für die TLS-Prüfung auf den Server zeigen. Bis zur Freigabe in #115 hält die Caddy-Vorschaltkonfiguration die Produktions-App intern. Wenn ein bestehender Kundenhostname bereits genutzt wird, für die Vorschaltprobe einen eigenen Testhostname verwenden und die bestehende Zuordnung erst zum abgestimmten Umschalttermin ändern.
 
 ## Schritt 5 Konfiguration und Images prüfen
 
@@ -80,10 +84,11 @@ Im Verzeichnis `deploy/ionos` ausführen:
 
 ```bash
 docker compose config --quiet
-docker compose build preview-app production-app preview-db-tools production-db-tools
+docker compose --profile ops build preview-app preview-db-tools production-db-tools
+docker compose config --images
 ```
 
-Fehlschläge zuerst anhand der Umgebungsdateien, der Docker-Version und des Release-Commits aufklären. `docker compose config` prüft die Compose-Struktur, beweist aber noch keine Erreichbarkeit oder korrekte Kundenkonfiguration.
+Die tatsächliche Web-Image-ID nach dem Build mit `docker image inspect IMAGE:TAG --format '{{.Id}}'` ermitteln. `IMAGE:TAG` aus der Compose-Konfiguration übernehmen. Fehlschläge zuerst anhand der Umgebungsdateien, der Docker-Version und des Release-Commits aufklären. `docker compose config` prüft die Compose-Struktur, beweist aber noch keine Erreichbarkeit oder korrekte Kundenkonfiguration.
 
 ## Schritt 6 Datenbanken starten und migrieren
 
@@ -100,34 +105,55 @@ Der Datenbankdienst hat keinen öffentlichen Host-Port. Die Migrationswerkzeuge 
 
 ## Schritt 7 Freigegebenen CSV Stand einspielen
 
-Der Erstimport kann den bereits vorhandenen Operator-Weg verwenden. Vor jedem schreibenden Lauf den vollständigen Snapshot und den `sync`-Bericht prüfen. Der in `db:dry-run` ausgegebene Manifest-Checksum muss exakt beim zugehörigen `db:apply` eingesetzt werden; `CHECKSUM` ist ein Platzhalter:
+Das vollständige geprüfte CSV-Paket auf den Server übertragen und in einem eigenen Verzeichnis entpacken. `SNAPSHOT_DATA` muss auf dessen `data`-Ordner zeigen. Das Tools-Image enthält Repo-Daten. Der schreibgeschützte Mount legt stattdessen die Dateien des geprüften Pakets für den Import fest. Den Pfad und das Datenmanifest pro Umgebung dokumentieren.
 
 ```bash
-docker compose --profile ops run --rm preview-db-tools db:dry-run -- --mode sync
-docker compose --profile ops run --rm preview-db-tools db:apply -- --mode sync --approve CHECKSUM
-docker compose --profile ops run --rm production-db-tools db:dry-run -- --mode sync
-docker compose --profile ops run --rm production-db-tools db:apply -- --mode sync --approve CHECKSUM
+export SNAPSHOT_DATA=/absoluter/pfad/zum/entpackten/paket/data
+test -f "$SNAPSHOT_DATA/plants/import/out/plants/all_plants.csv"
+docker compose --profile ops run --rm --volume "$SNAPSHOT_DATA:/workspace/data:ro" \
+  preview-db-tools db:dry-run -- --mode sync
 ```
 
-Preview und Produktion können unterschiedliche Checksum-Werte nur dann haben, wenn absichtlich unterschiedliche Dateien verwendet werden; für die M1-Abnahme ist der freigegebene Datenstand je Umgebung nachzuweisen. Vor `apply` die Anzahl der Inserts, Änderungen und Entfernungen, Warnungen und die Quell-Dateien kontrollieren. Berichte liegen unter `deploy/ionos/reports/preview` und `deploy/ionos/reports/production`. Für Importdetails gilt [`packages/database/README.md`](../../../packages/database/README.md). Die integrierte Import-API aus PR #121 ermöglicht denselben fachlichen Dry-Run- und Apply-Ablauf direkt aus dem Converter; der Operator-Weg bleibt für Erstinbetriebnahme und Wiederherstellung verfügbar.
+Vor dem Apply die tatsächlichen Inserts, Updates, Löschungen und Archivierungen im Ziel-Dry-Run prüfen. `CHECKSUM` durch das exakte Manifest aus diesem Bericht ersetzen. Danach mit demselben Mount erneut trocken prüfen. Für Produktion die Befehle mit `production-db-tools` und dem für diese Datenbank geprüften Bericht ausführen. Der Produktionsstand braucht die Freigabe aus #114 und #115.
+
+```bash
+docker compose --profile ops run --rm --volume "$SNAPSHOT_DATA:/workspace/data:ro" \
+  preview-db-tools db:apply -- --mode sync --approve CHECKSUM
+docker compose --profile ops run --rm --volume "$SNAPSHOT_DATA:/workspace/data:ro" \
+  preview-db-tools db:dry-run -- --mode sync
+```
 
 ## Schritt 8 Apps und Reverse Proxy starten
 
-Nach erfolgreicher Migration und Datenprüfung die Apps und Caddy starten:
+Bis zur öffentlichen Freigabe die Caddy-Vorschaltkonfiguration verwenden. Der geschützte RC bleibt erreichbar. Der Produktionshostname liefert HTTPS mit HTTP 503, während der Betreiber die Produktions-App intern prüfen kann.
 
 ```bash
-docker compose up -d preview-app production-app caddy
-docker compose ps
+docker compose -f compose.yaml -f compose.prelaunch.yaml config --quiet
+docker compose -f compose.yaml -f compose.prelaunch.yaml up -d --wait preview-app production-app caddy
+docker compose -f compose.yaml -f compose.prelaunch.yaml ps
+docker compose exec -T production-app node -e "fetch('http://127.0.0.1:3000/health').then(r=>{if(!r.ok)process.exit(1);return r.text()}).then(console.log)"
 ```
 
-Caddy veröffentlicht die Web-Ports, nicht PostgreSQL. Bei noch nicht freigegebener Produktionsdomain die Caddy-/ACME-Meldungen für diese Domain als erwartete offene Bereitstellung prüfen; die Preview muss dennoch korrekt laufen. Eine endgültige Produktions-TLS-Prüfung folgt erst nach der freigegebenen DNS-Umschaltung.
+Für alle Befehle, die Caddy vor Freigabe neu erstellen könnten, dieselben beiden Compose-Dateien angeben. Nach Freigabe in #115 und bestandenem Produktions-Dry-Run mit bestätigtem Apply nur Caddy auf die reguläre Konfiguration wechseln.
+
+```bash
+docker compose up -d --no-deps --force-recreate caddy
+```
+
+Bei einem Problem mit der öffentlichen Freigabe die Vorschaltkonfiguration sofort wieder aktivieren.
+
+```bash
+docker compose -f compose.yaml -f compose.prelaunch.yaml up -d --no-deps --force-recreate caddy
+```
 
 ## Schritt 9 Erreichbarkeit und Schutzgrenzen prüfen
 
-Von einem externen Rechner die Preview-Domain und nach #115 auch die Produktionsdomain prüfen. Für die beiden freigegebenen Domains gilt:
+Von einem externen Rechner die Preview-Domain und die Produktionssperre prüfen. `PREVIEW_DOMAIN` und `PRODUCTION_DOMAIN` sind Hostnamen. Für den Produktionshostname muss der erste Aufruf den HTTP-Status 503 mit gültigem TLS liefern.
 
 ```bash
 curl --fail --silent --show-error https://PREVIEW_DOMAIN/health
+curl --silent --show-error --output /dev/null --write-out '%{http_code}\n' https://PRODUCTION_DOMAIN/
+# Nach öffentlicher Freigabe:
 curl --fail --silent --show-error https://PRODUCTION_DOMAIN/health
 docker compose logs --tail 200 caddy preview-app production-app preview-db production-db
 ```

@@ -1,0 +1,23 @@
+{
+	email {$ACME_EMAIL}
+	admin off
+}
+
+{$PREVIEW_DOMAIN} {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	reverse_proxy preview-app:3000
+}
+
+{$PRODUCTION_DOMAIN} {
+	header {
+		Cache-Control no-store
+		X-Robots-Tag noindex
+		-Server
+	}
+	respond "Production is not yet available." 503
+}

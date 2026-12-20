@@ -11,7 +11,8 @@ IONOS ist wegen der bestehenden Kundenbeziehung die bevorzugte Wahl. Falls Vertr
 | [`installation.md`](installation.md) | Server vorbereiten, Release installieren, Datenbank initialisieren und Erstinbetriebnahme prüfen |
 | [`konfiguration.md`](konfiguration.md) | Kundenentscheidungen, Domains, DNS, Zugang, Secrets und Umgebungswerte |
 | [`betrieb.md`](betrieb.md) | Health, Logs, Updates, Neustart, Rollback, Wiederaufbau und der Betrieb der Render-PR-Previews |
-| [`handbuch.docx`](handbuch.docx) | Weitergebbares deutschsprachiges Handbuch aus den drei Markdown-Dateien |
+| [`probelauf.md`](probelauf.md) | Eigene IONOS-Generalprobe, Kundeninstallation und Protokoll |
+| [`handbuch.docx`](handbuch.docx) | Weitergebbares deutschsprachiges Handbuch aus den Runbooks |
 
 ## Zuständigkeit und Status
 

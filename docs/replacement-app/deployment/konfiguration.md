@@ -54,7 +54,7 @@ Die Dateien sind in Git ignoriert. Besitzer und Leserechte nach dem Kopieren pr�
 
 In `.env` stehen `ACME_EMAIL`, `PREVIEW_DOMAIN`, `PRODUCTION_DOMAIN` sowie optional `AAD_APP_IMAGE` und `AAD_APP_TAG`. Die Domains sind vollständige Hostnamen ohne `https://`. Der ACME-Kontakt muss eine betreute Adresse sein. Für den produktiven Betrieb einen geprüften Commit oder unveränderlichen Image-Tag verwenden; `local` ist der Build-Standard der Vorlage.
 
-DNS für die Preview erst nach Freigabe des Hostnamens auf die IONOS-IP setzen. Bestehende Records und TTL vor Änderung erfassen. Caddy benötigt erreichbare Ports 80/443 und korrekt aufgelöste Namen für automatische TLS-Zertifikate. Die Produktionsdomain erst gemäß #115 öffentlich umschalten. Eine alleinige DNS-Nichtveröffentlichung ist kein Ersatz für eine explizite Release-Freigabe; die Zugangskontrolle während der Abnahme ist in #117 festzulegen.
+DNS für die Preview erst nach Freigabe des Hostnamens auf die IONOS-IP setzen. Bestehende Records und TTL vor Änderung erfassen. Caddy benötigt erreichbare Ports 80/443 und korrekt aufgelöste Namen für automatische TLS-Zertifikate. Für die Generalprobe einen eigenen Testhostnamen als Produktionsdomain verwenden. Die Caddy-Vorschaltkonfiguration liefert dort bis zur Freigabe HTTP 503. Einen bereits genutzten Kundenhostname erst zum abgestimmten Umschalttermin ändern. Zugang und Freigabe in #117 und #115 festhalten.
 
 ## Datenbanken und App Laufzeit
 

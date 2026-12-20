@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the editable operator handbook from the three canonical Markdown chapters."""
+"""Build the editable operator handbook from the canonical Markdown runbooks."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from docx.shared import Inches, Pt, RGBColor
 
 
 ROOT = Path(__file__).resolve().parent
-SOURCES = ("installation.md", "konfiguration.md", "betrieb.md")
+SOURCES = ("installation.md", "konfiguration.md", "betrieb.md", "probelauf.md")
 OUTPUT = ROOT / "handbuch.docx"
 
 
@@ -134,7 +134,12 @@ def add_table(doc: Document, rows: list[list[str]]) -> None:
     table = doc.add_table(rows=1, cols=len(rows[0]))
     table.autofit = False
     for row_number, values in enumerate(rows):
-        cells = table.rows[0].cells if row_number == 0 else table.add_row().cells
+        row = table.rows[0] if row_number == 0 else table.add_row()
+        properties = row._tr.get_or_add_trPr()
+        properties.append(OxmlElement("w:cantSplit"))
+        if row_number == 0:
+            properties.append(OxmlElement("w:tblHeader"))
+        cells = row.cells
         for cell, value in zip(cells, values):
             cell.text = plain(value)
             cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
@@ -225,9 +230,9 @@ def main() -> None:
     doc.add_paragraph("Habitat Datenbank Installation Konfiguration und Betrieb", style="Title")
     intro = doc.add_paragraph(
         "Schrittweise Anleitung für die erstmalige Bereitstellung und den späteren Betrieb "
-        "der Replacement App auf einem IONOS Server. Die drei Kapitel unterscheiden "
-        "Installationsschritte, externe Entscheidungen und Laufzeitkonfiguration sowie "
-        "den laufenden Betrieb. Stand 15. November 2026."
+        "der Replacement App auf einem IONOS Server. Die Kapitel behandeln "
+        "Installation, Laufzeitkonfiguration, "
+        "Betrieb und Generalprobe. Stand 20. Dezember 2026."
     )
     intro.paragraph_format.space_after = Pt(10)
 
