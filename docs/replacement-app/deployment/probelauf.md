@@ -31,6 +31,19 @@ Den Web-Build einmal starten. Während Build, Import und anschließendem Seitena
 5. Neustart und einen App-Update- oder Rollback-Durchlauf auf der RC anhand von [Betrieb und Wiederherstellung](betrieb.md) prüfen. Anschließend Zählwerte, Login und Erreichbarkeit erneut prüfen. Für den Kundentermin Installationsdauer, Abweichungen und erforderliche Zugänge festhalten.
 6. Für öffentliche Produktion die offenen Medienpunkte und Datenfreigabe in #114 klären. Der Maintainer legt den geprüften Release fest. Nach #115 in der Produktionsdatenbank den eigenen Dry-Run, den bestätigten Apply und einen internen Test ausführen. Erst danach die Caddy-Vorschaltkonfiguration gemäß Schritt 8 zur Veröffentlichung wechseln. Render liefert währenddessen weiterhin die PR-Vorschauen.
 
+## DNS und Zertifikate vor dem Termin prüfen
+
+Die A-Records in der aktiven DNS-Zone setzen. Mit `dig +short NS DOMAIN` den zuständigen DNS-Anbieter prüfen und beide A-Records zusätzlich direkt beim autoritativen Nameserver abfragen. Nach einem Nameserverwechsel auch öffentliche Resolver prüfen. In der Generalprobe meldete die vorherige DNS-Zone zunächst `NXDOMAIN`. Nach der Umstellung auf IONOS DNS konnte Caddy für beide Adressen Zertifikate beziehen. Mit `curl` von außen gültiges HTTPS, die Vorschau-Anmeldung und die Antwort 503 am Produktionshost einschließlich Import-Endpunkt prüfen.
+
+## Nativen macOS-Converter gegen die Vorschau prüfen
+
+1. Geprüfte Converter-Version starten und die HTTPS-Adresse der Vorschau im Feld **App-URL** eintragen. Im Feld **Import-Token** den separat bereitgestellten Vorschau-Token eintragen. Das Browserpasswort gehört zur Vorschau-Anmeldung. **Verbindung testen** wählen und die Einrichtung speichern.
+2. Im **Direktmodus** einen freigegebenen Testdatensatz wählen. Für vorbereitete CSVs den Ordner mit den bereitgestellten CSV-Ausgaben verwenden. Für einen Test der Excel-Konvertierung die Excel-Quelldateien wählen und die erzeugten CSVs vor dem Senden prüfen.
+3. **An App senden** wählen. Im Dialog **App-Import bestätigen** die Mengen für neue, geänderte und entfernte Einträge sowie Hinweise prüfen. Manifest und Datenbestand festhalten. Beim erneuten Import eines identischen Snapshots werden null Änderungen erwartet. Bei unerwarteten Änderungen den Dialog abbrechen.
+4. Den geprüften Vorschau-Import ausdrücklich bestätigen. Danach Erfolgsmeldung, Importstatus und eine repräsentative Detailseite prüfen. Screenshots von Dry-Run und Ergebnis ohne Token oder Passwort sichern. Für das vorbereitete Produktionspaket den Operator-Import aus der Installationsanleitung verwenden.
+
+Wenn der Converter ein gültiges Zertifikat ablehnt, zunächst Hostname und Aussteller in einem Browser sowie auf dem Mac den Vertrauensspeicher prüfen. Der Python-API-Client auf dem Probe-Mac benötigte das System-CA-Bundle `/etc/ssl/cert.pem` über `SSL_CERT_FILE`. Die TLS-Prüfung bleibt dabei aktiv. Für die Abnahme den Verbindungstest mit dem tatsächlich eingesetzten macOS-Paket durchführen.
+
 ## Protokoll zum Ausfüllen während der Installation
 
 | Eintrag | Eigene IONOS-Probe | Kundentermin |
@@ -43,6 +56,7 @@ Den Web-Build einmal starten. Während Build, Import und anschließendem Seitena
 | RC-Login und Produktionssperre | Offen | Offen |
 | Postgres intern erreichbar, extern geschlossen | Offen | Offen |
 | Datenmanifest, Zählwerte, Dry-Run/Apply/Repeat | Offen | Offen |
+| Nativer Converter, Version, Dry-Run und Apply | Offen | Offen |
 | Seitenprüfung, Restart, Rollback | Offen | Offen |
 | Dauer, Abweichungen und Übergabe | Offen | Offen |
 
