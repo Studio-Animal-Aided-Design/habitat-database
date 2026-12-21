@@ -2,6 +2,7 @@ import "server-only";
 
 import { Pool, type QueryResultRow } from "pg";
 import { featuredSlugs, selectFeatured } from "./featured-content";
+import speciesPortraitSources from "./species-portrait-sources.json";
 import type {
   CatalogApi,
   CatalogOverview,
@@ -82,10 +83,10 @@ function includesQuery(values: Array<string | null | undefined>, q?: string): bo
   return values.some((value) => value?.toLocaleLowerCase("de").includes(normalized));
 }
 
-function imageFromRow(row: QueryResultRow | undefined, name: string, type: ImageAsset["type"]): ImageAsset {
+function imageFromRow(row: QueryResultRow | undefined, name: string, type: ImageAsset["type"], bundledUrl?: string): ImageAsset {
   if (!row?.external_url) return emptyImage(name, type);
   return {
-    url: row.external_url,
+    url: bundledUrl ?? row.external_url,
     alt: row.alt_text || `${name} – ${type === "portrait" ? "Portrait" : "Lebenszyklus"}`,
     attribution: row.attribution || "Quelle nicht angegeben",
     type
@@ -112,6 +113,7 @@ export class PostgresCatalogApi implements CatalogApi {
       this.database.query("SELECT m.* FROM media_assets m JOIN species_media sm ON sm.media_id=m.id WHERE sm.species_id=$1 AND m.image_type='portrait' ORDER BY sm.sort_order, m.created_at LIMIT 1", [row.id]),
       this.database.query("SELECT v.value FROM species_attribute_values v JOIN species_attribute_definitions d ON d.id=v.definition_id WHERE v.species_id=$1 AND nullif(trim(v.value),'') IS NOT NULL ORDER BY CASE WHEN d.slug LIKE '%kurzbeschreibung%' THEN 0 ELSE 1 END,d.primary_sort,d.secondary_sort LIMIT 1", [row.id])
     ]);
+    const bundledPortrait = (speciesPortraitSources as Partial<Record<string, string>>)[media.rows[0]?.external_url];
     return {
       slug: catalogSlug(row.common_name || row.scientific_name),
       commonName: row.common_name,
@@ -119,7 +121,7 @@ export class PostgresCatalogApi implements CatalogApi {
       className: row.class_common || row.class_scientific || "Tierart",
       familyName: row.family_common || row.family_scientific || "",
       teaser: teaser.rows[0]?.value || `Planungswissen und Lebensraumanforderungen für ${row.common_name}.`,
-      image: imageFromRow(media.rows[0], row.common_name, "portrait"),
+      image: imageFromRow(media.rows[0], row.common_name, "portrait", bundledPortrait),
       status: row.publication_status
     };
   }
