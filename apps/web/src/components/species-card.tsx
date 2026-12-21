@@ -19,6 +19,7 @@ export function SpeciesCard({
       <Link href={`/species/${species.slug}`} className="species-image">
         <Image
           src={species.image.url}
+          unoptimized={species.image.url.startsWith("/catalog/species-portraits/")}
           alt={species.image.alt}
           fill
           priority={priority}

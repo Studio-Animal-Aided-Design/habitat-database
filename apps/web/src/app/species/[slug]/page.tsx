@@ -89,7 +89,7 @@ export default async function SpeciesDetailPage({ params }: PageProps) {
         <article>
           <section className="portrait-hero">
             <div className="portrait-image">
-              <Image src={species.image.url} alt={species.image.alt} fill priority sizes="(max-width: 820px) 92vw, 46vw" />
+              <Image src={species.image.url} unoptimized={species.image.url.startsWith("/catalog/species-portraits/")} alt={species.image.alt} fill priority sizes="(max-width: 820px) 92vw, 46vw" />
               <p>{species.image.attribution}</p>
             </div>
             <div className="portrait-heading">
