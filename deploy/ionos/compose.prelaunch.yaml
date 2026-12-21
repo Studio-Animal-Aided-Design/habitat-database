@@ -1,0 +1,5 @@
+# Use for commissioning until public production release is approved.
+services:
+  caddy:
+    volumes:
+      - ./Caddyfile.prelaunch:/etc/caddy/Caddyfile:ro

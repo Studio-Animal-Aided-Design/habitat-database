@@ -47,11 +47,6 @@ function lifecyclePhaseDetails(phases: LifecyclePhase[], attributes: SpeciesAttr
   });
 }
 
-export async function generateStaticParams() {
-  const species = await catalogApi.listSpecies();
-  return species.filter((item) => item.status === "published").map(({ slug }) => ({ slug }));
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const species = await catalogApi.getSpeciesBySlug(slug);
@@ -94,7 +89,7 @@ export default async function SpeciesDetailPage({ params }: PageProps) {
         <article>
           <section className="portrait-hero">
             <div className="portrait-image">
-              <Image src={species.image.url} alt={species.image.alt} fill priority sizes="(max-width: 820px) 92vw, 46vw" />
+              <Image src={species.image.url} unoptimized={species.image.url.startsWith("/catalog/species-portraits/")} alt={species.image.alt} fill priority sizes="(max-width: 820px) 92vw, 46vw" />
               <p>{species.image.attribution}</p>
             </div>
             <div className="portrait-heading">

@@ -69,7 +69,7 @@ export function SpeciesPortraitNav({
       <nav className={`portrait-nav${isStuck ? " is-stuck" : ""}`} aria-label="Abschnitte des Artenportraits">
         <div className="portrait-nav-identity" aria-hidden={!isStuck}>
           <span className="portrait-nav-thumbnail">
-            <Image src={image.url} alt="" width={42} height={42} sizes="42px" />
+            <Image src={image.url} unoptimized={image.url.startsWith("/catalog/species-portraits/")} alt="" width={42} height={42} sizes="42px" />
           </span>
           <span className="portrait-nav-names">
             <strong>{commonName}</strong>
