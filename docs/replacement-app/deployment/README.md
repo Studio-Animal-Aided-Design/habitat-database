@@ -12,6 +12,7 @@ IONOS ist wegen der bestehenden Kundenbeziehung die bevorzugte Wahl. Falls Vertr
 | [`konfiguration.md`](konfiguration.md) | Kundenentscheidungen, Domains, DNS, Zugang, Secrets und Umgebungswerte |
 | [`betrieb.md`](betrieb.md) | Health, Logs, Updates, Neustart, Rollback, Wiederaufbau und der Betrieb der Render-PR-Previews |
 | [`probelauf.md`](probelauf.md) | Eigene IONOS-Generalprobe, Kundeninstallation und Protokoll |
+| [`release.md`](release.md) | RC-Auswahl, Image-Promotion, Tagging und Hotfixes |
 | [`handbuch.docx`](handbuch.docx) | Weitergebbares deutschsprachiges Handbuch aus den Runbooks |
 
 ## Zuständigkeit und Status
