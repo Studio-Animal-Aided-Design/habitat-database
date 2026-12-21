@@ -35,6 +35,14 @@ Den Web-Build einmal starten. Während Build, Import und anschließendem Seitena
 
 Die A-Records in der aktiven DNS-Zone setzen. Mit `dig +short NS DOMAIN` den zuständigen DNS-Anbieter prüfen und beide A-Records zusätzlich direkt beim autoritativen Nameserver abfragen. Nach einem Nameserverwechsel auch öffentliche Resolver prüfen. In der Generalprobe meldete die vorherige DNS-Zone zunächst `NXDOMAIN`. Nach der Umstellung auf IONOS DNS konnte Caddy für beide Adressen Zertifikate beziehen. Mit `curl` von außen gültiges HTTPS, die Vorschau-Anmeldung und die Antwort 503 am Produktionshost einschließlich Import-Endpunkt prüfen.
 
+## Artenporträts auf dem Kundenserver prüfen
+
+Den für den Termin bestätigten Stand von PR #154 einschließlich des Bildfixes aus PR #155 bauen. Die zwölf nachweislich lizenzierten Porträts liegen als bereits optimierte WebP-Dateien unter `apps/web/public/catalog/species-portraits/`. Der Docker-Build kopiert sie mit dem übrigen Verzeichnis `public` ins Web-Image. Für den Umzug genügen das vollständige Build-Archiv oder der Repository-Checkout. Ein separater Medien-Upload und Object Storage sind für diese zwölf Dateien entbehrlich. Bei der späteren Produktionsfreigabe dasselbe geprüfte Web-Image verwenden.
+
+Der PostgreSQL-Katalog ordnet die hinterlegten Bild-URLs den mitgelieferten Dateien zu. Im CSV-Paket und in PostgreSQL bleiben die Original-URLs, Alt-Texte und Credits erhalten. Die zwölf Dateien werden direkt ausgeliefert, sodass der Next.js-Bildoptimierer zur Laufzeit keine Anfragen für diese Bilder an Wikimedia stellt. Die Quellen, Urheber und Lizenzen liegen in `apps/web/public/catalog/species-portraits/CREDITS.md`. Haussperling und Mauersegler bleiben bis zur Medienentscheidung in #114 externe Bilder.
+
+Nach dem Import auf der Kunden-Vorschau anmelden, den Artenkatalog über `/species` öffnen und alle 14 Karten durchscrollen. Die Porträts der Spalten-Wollbiene und der Zauneidechse zusätzlich als Detailseiten prüfen. In den Browser-Netzwerkdetails sollten die mitgelieferten Bilder von `/catalog/species-portraits/` mit Status 200 kommen. Einen dieser Pfade ohne Vorschau-Sitzung öffnen und die Weiterleitung zur Anmeldung bestätigen. Screenshot und Image-ID im Protokoll festhalten. Bei einem fehlenden lokalen Bild zuerst Image-Tag und Inhalt von `public/catalog/species-portraits/` im laufenden Container prüfen. Bei einem externen Bild den HTTP-Status der Quelle und die App-Logs prüfen.
+
 ## Nativen macOS-Converter gegen die Vorschau prüfen
 
 1. Geprüfte Converter-Version starten und die HTTPS-Adresse der Vorschau im Feld **App-URL** eintragen. Im Feld **Import-Token** den separat bereitgestellten Vorschau-Token eintragen. Das Browserpasswort gehört zur Vorschau-Anmeldung. **Verbindung testen** wählen und die Einrichtung speichern.
