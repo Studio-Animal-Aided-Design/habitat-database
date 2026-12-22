@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { ZoomableImage } from "@/components/media-lightbox";
+import { ImageCredit } from "@/components/image-credit";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Bird, Hammer, MapPin, Ruler, Scissors, Workflow } from "lucide-react";
@@ -44,48 +45,49 @@ export default async function HabitatDetailPage({ params }: PageProps) {
           <span>Planungsbaustein</span>
         </div>
         <article>
-          <section className="entity-detail-hero habitat-detail-hero">
-            <div className="habitat-detail-image">
-              {habitat.image && <Image src={habitat.image.url} alt={habitat.image.alt} fill priority sizes="(max-width: 900px) 92vw, 48vw" />}
-              {habitat.image && <p>{habitat.image.attribution}</p>}
-            </div>
+          <section className="entity-detail-hero habitat-detail-hero" data-has-image={Boolean(habitat.image)}>
+            {habitat.image && <figure className="habitat-detail-image">
+              <ZoomableImage src={habitat.image.url} alt={habitat.image.alt}
+                label={`Bild von ${habitat.name} vergrößern`} priority sizes="(max-width: 900px) 92vw, 48vw" />
+              <ImageCredit attribution={habitat.image.attribution} />
+            </figure>}
             <div className="entity-detail-heading">
               <div className="taxonomy-pills"><span>{habitat.type}</span></div>
               <p className="eyebrow">Habitatelement</p>
               <h1>{habitat.name}</h1>
               <p className="portrait-teaser">{habitat.teaser}</p>
-              <div className="quick-facts">
-                {habitat.size && <span><Ruler /><small>Größe</small><strong>{habitat.size}</strong></span>}
-                {habitat.location && <span><MapPin /><small>Standort</small><strong>{habitat.location}</strong></span>}
-              </div>
+              {(habitat.size?.trim() || habitat.location?.trim()) && <div className="quick-facts">
+                {habitat.size?.trim() && <span><Ruler /><small>Größe</small><strong>{habitat.size}</strong></span>}
+                {habitat.location?.trim() && <span><MapPin /><small>Standort</small><strong>{habitat.location}</strong></span>}
+              </div>}
             </div>
           </section>
 
-          <section className="measure-grid">
-            <article><Hammer /><p className="eyebrow">Maßnahme</p><h2>Anlegen und entwickeln</h2><p>{habitat.measureDescription}</p></article>
-            <article><Scissors /><p className="eyebrow">Pflege</p><h2>Qualität langfristig sichern</h2><p>{habitat.maintenance}</p></article>
-          </section>
+          {(habitat.measureDescription?.trim() || habitat.maintenance?.trim()) && <section className="measure-grid">
+            {habitat.measureDescription?.trim() && <article><Hammer /><p className="eyebrow">Maßnahme</p><h2>Anlegen und entwickeln</h2><p>{habitat.measureDescription}</p></article>}
+            {habitat.maintenance?.trim() && <article><Scissors /><p className="eyebrow">Pflege</p><h2>Qualität langfristig sichern</h2><p>{habitat.maintenance}</p></article>}
+          </section>}
 
-          <section className="related-section">
+          {(habitat.combinedWith.length > 0 || habitat.relatedSpecies.length > 0) && <section className="related-section">
             <EditorialSectionHeading eyebrow="Beziehungen" title="Als Teil eines vernetzten Lebensraums" />
             <div className="habitat-relations">
-              <div>
+              {habitat.combinedWith.length > 0 && <div>
                 <p className="eyebrow"><Workflow /> In Kombination mit</p>
-                {habitat.combinedWith.length ? habitat.combinedWith.map((related) => (
+                {habitat.combinedWith.map((related) => (
                   <Link href={`/habitat-elements/${related.slug}`} key={related.slug}>{related.name}<ArrowRight /></Link>
-                )) : <p className="empty-note">Für dieses Habitatelement sind derzeit keine Kombinationen hinterlegt.</p>}
-              </div>
-              <div>
+                ))}
+              </div>}
+              {habitat.relatedSpecies.length > 0 && <div>
                 <p className="eyebrow"><Bird /> Zielarten</p>
-                {habitat.relatedSpecies.length ? habitat.relatedSpecies.map((species) => (
+                {habitat.relatedSpecies.map((species) => (
                   <Link href={`/species/${species.slug}`} key={species.slug}>
                     <span><strong>{species.commonName}</strong><i>{species.scientificName}</i></span>
                     <small>{species.purpose} · {species.lifecycleStage}</small>
                   </Link>
-                )) : <p className="empty-note">Für dieses Habitatelement sind derzeit keine Zielart-Beziehungen hinterlegt.</p>}
-              </div>
+                ))}
+              </div>}
             </div>
-          </section>
+          </section>}
         </article>
         <PublicFooter />
       </div>

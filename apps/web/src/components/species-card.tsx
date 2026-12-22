@@ -1,4 +1,5 @@
-import Image from "next/image";
+import { ZoomableImage } from "./media-lightbox";
+import { speciesPortraitFocus } from "@/lib/catalog/species-portrait-focus";
 import Link from "next/link";
 import { EditorialActionLink, EditorialEyebrow } from "@/components/editorial-primitives";
 import type { SpeciesSummary } from "@/lib/catalog/types";
@@ -16,17 +17,15 @@ export function SpeciesCard({
 
   return (
     <article className="species-card">
-      <Link href={`/species/${species.slug}`} className="species-image">
-        <Image
-          src={species.image.url}
+      <div className="species-image">
+        <ZoomableImage src={species.image.url} alt={species.image.alt}
+          label={`Foto von ${species.commonName} vergrößern`}
+          focalPoint={speciesPortraitFocus(species.slug, "card")}
           unoptimized={species.image.url.startsWith("/catalog/species-portraits/")}
-          alt={species.image.alt}
-          fill
-          priority={priority}
-          sizes="(max-width: 760px) 90vw, 31vw"
-        />
-        <span>{species.className}</span>
-      </Link>
+          priority={priority} sizes="(max-width: 760px) 90vw, 31vw">
+          <span className="species-image-category">{species.className}</span>
+        </ZoomableImage>
+      </div>
       <div className="species-card-content">
         <EditorialEyebrow>{species.familyName}</EditorialEyebrow>
         <Heading>

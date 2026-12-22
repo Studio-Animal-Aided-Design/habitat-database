@@ -16,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     catalogApi.listHabitats()
   ]);
 
-  const staticRoutes = ["", "/species", "/plants", "/habitat-elements", "/imprint", "/privacy"];
+  const staticRoutes = ["", "/species", "/plants", "/habitat-elements"];
   return [
     ...staticRoutes.map((route) => ({ url: `${baseUrl}${route}`, changeFrequency: "weekly" as const })),
     ...species.filter((item) => item.status === "published").map((item) => ({ url: `${baseUrl}/species/${item.slug}`, changeFrequency: "monthly" as const })),

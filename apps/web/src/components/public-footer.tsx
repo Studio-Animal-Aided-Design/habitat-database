@@ -1,3 +1,4 @@
+import { studioLegalLinks } from "@/lib/studio-legal-links";
 import Link from "next/link";
 import { BrandMark } from "./brand-mark";
 
@@ -9,8 +10,8 @@ export function PublicFooter() {
       </Link>
       <p>Artenwissen für lebenswerte Nachbarschaften.</p>
       <div>
-        <Link href="/imprint">Impressum</Link>
-        <Link href="/privacy">Datenschutz</Link>
+        <a href={studioLegalLinks.imprint}>Impressum</a>
+        <a href={studioLegalLinks.privacy}>Datenschutzerklärung</a>
       </div>
     </footer>
   );

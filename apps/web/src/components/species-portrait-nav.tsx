@@ -23,10 +23,12 @@ export function selectActivePortraitSection(
 }
 
 export function SpeciesPortraitNav({
+  sectionIds,
   commonName,
   scientificName,
   image
 }: {
+  sectionIds: string[];
   commonName: string;
   scientificName: string;
   image: ImageAsset;
@@ -34,7 +36,7 @@ export function SpeciesPortraitNav({
   const sentinelRef = useRef<HTMLSpanElement>(null);
   const frameRef = useRef<number | null>(null);
   const [isStuck, setIsStuck] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>(portraitSections[0].id);
+  const [activeSection, setActiveSection] = useState<string>(sectionIds[0] ?? "");
 
   useEffect(() => {
     const update = () => {
@@ -77,7 +79,7 @@ export function SpeciesPortraitNav({
           </span>
         </div>
         <div className="portrait-nav-links">
-          {portraitSections.map((section) => (
+          {portraitSections.filter(({ id }) => sectionIds.includes(id)).map((section) => (
             <a
               href={`#${section.id}`}
               aria-current={activeSection === section.id ? "location" : undefined}

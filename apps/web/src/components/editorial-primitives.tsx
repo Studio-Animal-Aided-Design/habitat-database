@@ -77,7 +77,8 @@ export function EditorialEmptyState({
   );
 }
 
-export function EditorialSourceNote({ sources, compact = false }: { sources: ReactNode; compact?: boolean }) {
+export function EditorialSourceNote({ sources, compact = false }: { sources?: string; compact?: boolean }) {
+  if (!sources?.trim()) return null;
   return (
     <aside className={classes("editorial-source-note", compact ? "editorial-source-note-compact" : undefined)} aria-label="Quellen">
       <EditorialEyebrow>Quellen</EditorialEyebrow>
@@ -93,6 +94,7 @@ export function EditorialFactList({
   items: Array<{ label: ReactNode; value: ReactNode }>;
   className?: string;
 }) {
+  if (!items.length) return null;
   return (
     <dl className={classes("editorial-fact-list", className)}>
       {items.map((item) => (

@@ -1,5 +1,6 @@
 "use client";
 
+import { MediaLightbox } from "./media-lightbox";
 import { Leaf, Snowflake, Sprout, Sun, type LucideIcon } from "lucide-react";
 import { useId, useMemo, useState, type CSSProperties, type KeyboardEvent } from "react";
 import type { LifecyclePhase, LifecycleSegment } from "@/lib/catalog/types";
@@ -94,9 +95,8 @@ export function LifecycleDiagram({ phases, phaseDetails = [], fallbackAlt }: Lif
     if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectPhase(key); }
   };
 
-  return <div className="lifecycle-card">
-    <div className="lifecycle-diagram">
-      <svg className="lifecycle-wheel" viewBox="-24 -24 688 688" role="img" aria-label="Interaktives Jahresrad der Lebensphasen">
+  const renderWheel = (id: string) => (
+    <svg className="lifecycle-wheel" viewBox="-24 -24 688 688" role="img" aria-label="Interaktives Jahresrad der Lebensphasen">
         <defs>
           <radialGradient id={`${id}-clock`} cx="42%" cy="35%"><stop stopColor="#dce990"/><stop offset="1" stopColor="#6fc49e"/></radialGradient>
           {sorted.map((phase) => { const radius = firstRadius + (phase.ringOrder - 1) * ringWidth; return <path key={phase.key} id={`${id}-${phase.key}-label`} d={arcPath(radius, 135, 45)} />; })}
@@ -131,6 +131,14 @@ export function LifecycleDiagram({ phases, phaseDetails = [], fallbackAlt }: Lif
         </g>
         <circle cx={C} cy={C} r="13" fill="#16231f"/><circle cx={C} cy={C} r="4" fill="#bde88c"/>
       </svg>
+  );
+
+  return <div className="lifecycle-card">
+    <div className="lifecycle-diagram">
+      <MediaLightbox label="Jahresrad vergrößern">
+        <div className="media-dialog-wheel">{renderWheel(`${id}-full`)}</div>
+      </MediaLightbox>
+      {renderWheel(id)}
 
       <div className={`lifecycle-mobile${selectedPhase ? " has-selection" : ""}`} aria-label="Lebensphasen nach Jahreszeiten">
         {seasons.map((season) => { const mid = season.start > season.end ? (season.start + season.end + TICKS) / 2 % TICKS : (season.start + season.end) / 2; const active = sorted.filter((phase) => phase.segments.some((segment) => activeAt(segment, mid))); return <section key={season.name} style={{ "--season-color": season.color } as CSSProperties}><header><strong>{season.name}</strong><span>{season.months.join(" · ")}</span></header><div>{active.length ? active.map((phase) => <button type="button" key={phase.key} aria-pressed={selectedPhase?.key === phase.key} onClick={() => selectPhase(phase.key)} style={{ "--phase-color": phase.color } as CSSProperties}>{phase.label}</button>) : <em>Keine Phase ausgewiesen</em>}</div></section>; })}
@@ -139,7 +147,7 @@ export function LifecycleDiagram({ phases, phaseDetails = [], fallbackAlt }: Lif
       {selectedPhase ? <article className="lifecycle-phase-detail" aria-live="polite">
         <div><span style={{ background: selectedPhase.color }} /><p className="eyebrow">Ausgewählte Lebensphase</p><h3>{selectedDetail?.title ?? selectedPhase.label}</h3><small>{phasePeriod(selectedPhase)}</small><button type="button" className="lifecycle-reset" onClick={() => setSelected("")}>Alle Phasen anzeigen</button></div>
         {selectedDetail?.text ? <p>{selectedDetail.text}</p> : <p>Für diese Lebensphase ist im Jahresrad ein Zeitraum ausgewiesen; ein eigener Beschreibungstext liegt derzeit nicht vor.</p>}
-        {selectedDetail?.sources && <footer><strong>Quellen</strong>{selectedDetail.sources}</footer>}
+        {selectedDetail?.sources?.trim() && <footer><strong>Quellen</strong>{selectedDetail.sources}</footer>}
       </article> : <article className="lifecycle-phase-detail lifecycle-phase-empty" aria-live="polite">
         <div><p className="eyebrow">Interaktives Jahresrad</p><h3>Lebensphase auswählen</h3></div>
         <p>Wählen Sie einen Ring aus, um Zeitraum, Beschreibung und Quellen der jeweiligen Lebensphase anzuzeigen.</p>

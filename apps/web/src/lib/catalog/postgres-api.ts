@@ -183,7 +183,7 @@ export class PostgresCatalogApi implements CatalogApi {
         genusScientific: row.genus_scientific || ""
       },
       attributes: attributes.rows.map((item) => ({ category: item.category, subcategory: item.subcategory, label: item.label, value: item.value, sources: item.sources || undefined })),
-      lifecycleImage: imageFromRow(lifecycle.rows[0], row.common_name, "lifecycle"),
+      lifecycleImage: lifecycle.rows[0]?.external_url ? imageFromRow(lifecycle.rows[0], row.common_name, "lifecycle") : undefined,
       lifecyclePhases: lifecyclePhases.rows.length > 0 && lifecyclePhases.rows.every((item) => item.extraction_status === "reviewed") ? [...new Map(lifecyclePhases.rows.map((item) => [item.phase_key, item.phase_key])).keys()].map((phaseKey) => {
         const segments = lifecyclePhases.rows.filter((item) => item.phase_key === phaseKey);
         return { key: phaseKey, label: segments[0].label_de, ringOrder: segments[0].ring_order, color: segments[0].color_hex, segments: segments.map((item) => ({ startTick: item.start_tick, endTick: item.end_tick, wrapsYear: item.wraps_year })) };
@@ -194,7 +194,7 @@ export class PostgresCatalogApi implements CatalogApi {
   }
 
   private plantSummary(row: PlantRow): PlantSummary {
-    const ecologicalValue = row.local_fauna_importance || "Für diese Pflanze sind noch keine Angaben zur ökologischen Bedeutung hinterlegt.";
+    const ecologicalValue = row.local_fauna_importance?.trim() || "";
     return {
       slug: catalogSlug(row.scientific_name),
       scientificName: row.scientific_name,
@@ -223,7 +223,7 @@ export class PostgresCatalogApi implements CatalogApi {
     return {
       ...this.plantSummary(row),
       siteConditions: [],
-      planningNotes: row.local_fauna_importance || "Für diese Pflanze sind noch keine zusätzlichen Planungshinweise hinterlegt.",
+      planningNotes: "",
       sources: [],
       relatedSpecies: related.rows.map((item) => ({ slug: catalogSlug(item.common_name || item.scientific_name), commonName: item.common_name, scientificName: item.scientific_name, purpose: item.purpose || "" }))
     };

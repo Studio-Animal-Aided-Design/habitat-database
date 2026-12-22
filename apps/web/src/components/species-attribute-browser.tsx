@@ -32,6 +32,7 @@ export function groupSpeciesAttributes(attributes: SpeciesAttribute[]): Attribut
   const categories = new Map<string, { attributes: SpeciesAttribute[]; subgroups: Map<string, SpeciesAttribute[]> }>();
 
   for (const attribute of attributes) {
+    if (!attribute.value?.trim()) continue;
     const category = categories.get(attribute.category) ?? {
       attributes: [] as SpeciesAttribute[],
       subgroups: new Map<string, SpeciesAttribute[]>()
@@ -139,7 +140,7 @@ export function SpeciesAttributeBrowser({ attributes }: { attributes: SpeciesAtt
                       <article className="attribute-item" key={`${attribute.category}-${attribute.subcategory}-${attribute.label}`}>
                         <h4>{attribute.label}</h4>
                         <blockquote><Quote size={18} aria-hidden="true" /><span>{attribute.value}</span></blockquote>
-                        {attribute.sources && <EditorialSourceNote sources={attribute.sources} compact />}
+                        <EditorialSourceNote sources={attribute.sources} compact />
                       </article>
                     ))}
                   </div>

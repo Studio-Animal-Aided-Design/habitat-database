@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { isPreviewEnvironment } from "@/lib/runtime-environment";
 import { designVariant } from "@/lib/design-variant";
 import "@aad/design-styles.css";
+import "../styles/catalog-media.css";
 
 const baseUrl = process.env.APP_BASE_URL ?? process.env.RENDER_EXTERNAL_URL ?? "https://habitat-database.example";
 
