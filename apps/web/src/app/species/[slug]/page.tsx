@@ -110,6 +110,7 @@ export default async function SpeciesDetailPage({ params, searchParams }: PagePr
               <ZoomableImage src={species.image.url} alt={species.image.alt} attribution={species.image.attribution}
                 label={`Foto von ${species.commonName} vergrößern`}
                 focalPoint={speciesPortraitFocus(species.slug, "detail")}
+                mobileFocalPoint={layout === "fullbleed" ? speciesPortraitFocus(species.slug, "fullbleed") : undefined}
                 unoptimized={species.image.url.startsWith("/catalog/species-portraits/")}
                 priority sizes="(max-width: 760px) 100vw, 46vw" />
               <ImageCredit attribution={species.image.attribution} />

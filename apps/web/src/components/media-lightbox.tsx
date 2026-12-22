@@ -37,17 +37,18 @@ export function MediaLightbox({ label, children, trigger, className, credit }: {
   </>;
 }
 
-export function ZoomableImage({ src, alt, label, focalPoint, children, attribution, unoptimized, ...props }:
+export function ZoomableImage({ src, alt, label, focalPoint, mobileFocalPoint, children, attribution, unoptimized, ...props }:
   Pick<ImageProps, "src" | "alt" | "sizes" | "priority" | "unoptimized"> & {
     label: string;
     focalPoint?: string;
+    mobileFocalPoint?: string;
     attribution?: string;
     children?: ReactNode;
   }) {
   return <MediaLightbox label={label} className="media-image-trigger" credit={<ImageCredit attribution={attribution} as="footer" />}
     trigger={<>
       <Image src={src} alt={alt} fill unoptimized={unoptimized}
-        style={{ "--media-focus": focalPoint } as CSSProperties} {...props} />
+        style={{ "--media-focus": focalPoint, "--media-focus-mobile": mobileFocalPoint } as CSSProperties} {...props} />
       {children}
       <span className="media-zoom-icon" aria-hidden="true"><Maximize2 size={18} /></span>
     </>}>
