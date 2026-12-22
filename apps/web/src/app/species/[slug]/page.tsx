@@ -64,7 +64,8 @@ export default async function SpeciesDetailPage({ params, searchParams }: PagePr
   const { slug } = await params;
   const species = await catalogApi.getSpeciesBySlug(slug);
   if (!species || species.status !== "published") notFound();
-  const compact = process.env.NODE_ENV === "development" && (await searchParams).portrait === "compact";
+  const requestedLayout = process.env.NODE_ENV === "development" ? (await searchParams).portrait : undefined;
+  const layout = requestedLayout === "compact" || requestedLayout === "fullbleed" ? requestedLayout : "cover";
   const taxonomy = [
     { label: "Klasse", common: species.taxonomy.classCommon, scientific: species.taxonomy.classScientific },
     { label: "Ordnung", common: species.taxonomy.orderCommon, scientific: species.taxonomy.orderScientific },
@@ -96,17 +97,17 @@ export default async function SpeciesDetailPage({ params, searchParams }: PagePr
           })
         }}
       />
-      <div className="page-shell">
+      <div className="page-shell" data-species-layout={layout}>
         <SiteHeader />
-        <div className="breadcrumb">
-          <Link href="/species"><ArrowLeft size={16} /> Alle Arten</Link>
-          <span>Artenportrait</span>
-        </div>
+        <article className="species-portrait">
+          <div className="breadcrumb">
+            <Link href="/species"><ArrowLeft size={16} /> Alle Arten</Link>
+            <span>Artenportrait</span>
+          </div>
 
-        <article>
-          <section className="portrait-hero" data-portrait-layout={compact ? "compact" : "cover"}>
+          <section className="portrait-hero" data-portrait-layout={layout}>
             <figure className="portrait-image">
-              <ZoomableImage src={species.image.url} alt={species.image.alt}
+              <ZoomableImage src={species.image.url} alt={species.image.alt} attribution={species.image.attribution}
                 label={`Foto von ${species.commonName} vergrößern`}
                 focalPoint={speciesPortraitFocus(species.slug, "detail")}
                 unoptimized={species.image.url.startsWith("/catalog/species-portraits/")}
@@ -114,10 +115,10 @@ export default async function SpeciesDetailPage({ params, searchParams }: PagePr
               <ImageCredit attribution={species.image.attribution} />
             </figure>
             <div className="portrait-heading">
+              {taxonomy.some(({ common }) => common?.trim()) && <div className="taxonomy-pills">
+                {taxonomy.filter(({ common }) => common?.trim()).map(({ label, common }) => <span key={label}>{common}</span>)}
+              </div>}
               <div className="portrait-identity">
-                {taxonomy.some(({ common }) => common?.trim()) && <div className="taxonomy-pills">
-                  {taxonomy.filter(({ common }) => common?.trim()).map(({ label, common }) => <span key={label}>{common}</span>)}
-                </div>}
                 <EditorialEyebrow>Artenportrait</EditorialEyebrow>
                 <h1>{species.commonName}</h1>
                 <p className="portrait-scientific">{species.scientificName}</p>
@@ -158,7 +159,7 @@ export default async function SpeciesDetailPage({ params, searchParams }: PagePr
             </div>
             {species.lifecyclePhases.length ? <LifecycleDiagram phases={species.lifecyclePhases} phaseDetails={lifecyclePhaseDetails(species.lifecyclePhases, attributes)} fallbackAlt="Lebenszyklus" /> :
               species.lifecycleImage && <figure className="lifecycle-image">
-                <ZoomableImage src={species.lifecycleImage.url} alt={species.lifecycleImage.alt}
+                <ZoomableImage src={species.lifecycleImage.url} alt={species.lifecycleImage.alt} attribution={species.lifecycleImage.attribution}
                   label="Lebenszyklusgrafik vergrößern" sizes="(max-width: 820px) 90vw, 44vw" />
                 <ImageCredit attribution={species.lifecycleImage.attribution} />
               </figure>}

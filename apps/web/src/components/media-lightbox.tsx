@@ -1,12 +1,14 @@
 "use client";
 
 import Image, { type ImageProps } from "next/image";
+import { ImageCredit } from "./image-credit";
 import { Maximize2, X } from "lucide-react";
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
-export function MediaLightbox({ label, children, trigger, className }: {
+export function MediaLightbox({ label, children, trigger, className, credit }: {
   label: string;
   children: ReactNode;
+  credit?: ReactNode;
   trigger?: ReactNode;
   className?: string;
 }) {
@@ -29,26 +31,29 @@ export function MediaLightbox({ label, children, trigger, className }: {
           <X size={24} aria-hidden="true" />
         </button>
         {open && children}
+        {open && credit}
       </div>
     </dialog>
   </>;
 }
 
-export function ZoomableImage({ src, alt, label, focalPoint, children, unoptimized, ...props }:
+export function ZoomableImage({ src, alt, label, focalPoint, children, attribution, unoptimized, ...props }:
   Pick<ImageProps, "src" | "alt" | "sizes" | "priority" | "unoptimized"> & {
     label: string;
     focalPoint?: string;
+    attribution?: string;
     children?: ReactNode;
   }) {
-  return <MediaLightbox label={label} className="media-image-trigger"
+  return <MediaLightbox label={label} className="media-image-trigger" credit={<ImageCredit attribution={attribution} as="footer" />}
     trigger={<>
       <Image src={src} alt={alt} fill unoptimized={unoptimized}
         style={{ "--media-focus": focalPoint } as CSSProperties} {...props} />
       {children}
       <span className="media-zoom-icon" aria-hidden="true"><Maximize2 size={18} /></span>
     </>}>
-    <div className="media-dialog-image">
+    <button type="button" className="media-dialog-image" aria-label="Bild antippen oder anklicken, um das Vollbild zu schließen"
+      onClick={(event) => event.currentTarget.closest("dialog")?.close()}>
       <Image src={src} alt={alt} fill sizes="100vw" unoptimized={unoptimized} />
-    </div>
+    </button>
   </MediaLightbox>;
 }

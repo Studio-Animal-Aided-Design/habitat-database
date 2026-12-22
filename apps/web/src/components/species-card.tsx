@@ -18,7 +18,7 @@ export function SpeciesCard({
   return (
     <article className="species-card">
       <div className="species-image">
-        <ZoomableImage src={species.image.url} alt={species.image.alt}
+        <ZoomableImage src={species.image.url} alt={species.image.alt} attribution={species.image.attribution}
           label={`Foto von ${species.commonName} vergrößern`}
           focalPoint={speciesPortraitFocus(species.slug, "card")}
           unoptimized={species.image.url.startsWith("/catalog/species-portraits/")}

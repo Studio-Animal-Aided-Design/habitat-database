@@ -18,7 +18,7 @@ export function CatalogEntityCard(props: PlantCardProps | HabitatCardProps) {
     <article className={`entity-card ${isPlant ? "plant-card" : "habitat-card"}`}>
       {props.kind === "habitat" && props.item.image ? (
         <div className="entity-visual">
-          <ZoomableImage src={props.item.image.url} alt={props.item.image.alt}
+          <ZoomableImage src={props.item.image.url} alt={props.item.image.alt} attribution={props.item.image.attribution}
             label={`Bild von ${title} vergrößern`} priority={props.priority} sizes="(max-width: 720px) 92vw, 31vw" />
           <span><Building2 size={14} />{label}</span>
         </div>
