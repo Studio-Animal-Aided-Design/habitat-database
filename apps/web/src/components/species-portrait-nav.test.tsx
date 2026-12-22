@@ -12,7 +12,7 @@ const image = {
 describe("SpeciesPortraitNav", () => {
   it("server-renders species context and all section links", () => {
     const html = renderToStaticMarkup(
-      <SpeciesPortraitNav commonName="Gimpel" scientificName="Pyrrhula pyrrhula" image={image} />
+      <SpeciesPortraitNav sectionIds={["characteristics", "lifecycle", "planning"]} commonName="Gimpel" scientificName="Pyrrhula pyrrhula" image={image} />
     );
 
     expect(html).toContain('aria-label="Abschnitte des Artenportraits"');
@@ -23,6 +23,15 @@ describe("SpeciesPortraitNav", () => {
     expect(html).toContain('href="#planning"');
     expect(html).toContain('aria-current="location"');
     expect(html).toContain('alt=""');
+  });
+
+  it("links only to sections that have content", () => {
+    const html = renderToStaticMarkup(
+      <SpeciesPortraitNav sectionIds={["planning"]} commonName="Gimpel" scientificName="Pyrrhula pyrrhula" image={image} />
+    );
+    expect(html).toContain('href="#planning"');
+    expect(html).not.toContain('href="#characteristics"');
+    expect(html).not.toContain('href="#lifecycle"');
   });
 
   it("selects the last section whose top crossed the viewport marker", () => {

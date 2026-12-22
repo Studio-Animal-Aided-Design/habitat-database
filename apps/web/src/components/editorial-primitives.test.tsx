@@ -9,6 +9,10 @@ import {
 } from "./editorial-primitives";
 
 describe("editorial primitives", () => {
+  it("does not render a sources panel for whitespace", () => {
+    expect(renderToStaticMarkup(<EditorialSourceNote sources={"  \n "} />)).toBe("");
+  });
+
   it("connects a section heading to its title and action", () => {
     const html = renderToStaticMarkup(
       <section aria-labelledby="species-title">

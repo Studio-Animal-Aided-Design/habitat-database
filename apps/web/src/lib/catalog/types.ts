@@ -62,7 +62,7 @@ export type SpeciesDetail = SpeciesSummary & {
     genusScientific: string;
   };
   attributes: SpeciesAttribute[];
-  lifecycleImage: ImageAsset;
+  lifecycleImage?: ImageAsset;
   lifecyclePhases: LifecyclePhase[];
   plants: RelatedPlant[];
   habitats: RelatedHabitat[];

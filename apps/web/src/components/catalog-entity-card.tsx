@@ -16,24 +16,22 @@ export function CatalogEntityCard(props: PlantCardProps | HabitatCardProps) {
 
   return (
     <article className={`entity-card ${isPlant ? "plant-card" : "habitat-card"}`}>
-      <Link className="entity-visual" href={href} aria-label={`${title} öffnen`}>
-        {props.kind === "habitat" && props.item.image ? (
-          <Image
-            src={props.item.image.url}
-            alt={props.item.image.alt}
-            fill
-            priority={props.priority}
-            sizes="(max-width: 720px) 92vw, 31vw"
-          />
-        ) : (
+      {props.kind === "habitat" && props.item.image ? (
+        <Link className="entity-visual" href={href} aria-label={`${title} öffnen`}>
+          <Image src={props.item.image.url} alt={props.item.image.alt} fill
+            priority={props.priority} sizes="(max-width: 720px) 92vw, 31vw" />
+          <span><Building2 size={14} />{label}</span>
+        </Link>
+      ) : (
+        <Link className="entity-visual" href={href} aria-label={`${title} öffnen`}>
           <div className={`botanical-mark ${isPlant ? "botanical-mark-plant" : "botanical-mark-habitat"}`} aria-hidden="true">
             {isPlant ? <Leaf /> : <Building2 />}
             <i />
             <i />
           </div>
-        )}
-        <span>{isPlant ? <Leaf size={14} /> : <Building2 size={14} />}{label}</span>
-      </Link>
+          <span>{isPlant ? <Leaf size={14} /> : <Building2 size={14} />}{label}</span>
+        </Link>
+      )}
       <div className="entity-card-content">
         <EditorialEyebrow>{props.kind === "plant" ? props.item.floweringPeriod ?? "Pflanzenart" : props.item.location ?? "Planungsbaustein"}</EditorialEyebrow>
         <Heading><Link href={href}>{title}</Link></Heading>

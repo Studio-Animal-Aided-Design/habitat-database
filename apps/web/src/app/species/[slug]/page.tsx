@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { ZoomableImage } from "@/components/media-lightbox";
+import { ImageCredit } from "@/components/image-credit";
+import { speciesPortraitFocus } from "@/lib/catalog/species-portrait-focus";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -13,7 +15,7 @@ import { LifecycleDiagram, type LifecyclePhaseDetail } from "@/components/lifecy
 import { catalogApi } from "@/lib/catalog/catalog-api";
 import type { LifecyclePhase, SpeciesAttribute } from "@/lib/catalog/types";
 
-type PageProps = { params: Promise<{ slug: string }> };
+type PageProps = { params: Promise<{ slug: string }>; searchParams: Promise<{ portrait?: string }> };
 
 const lifecycleAttributeLabels: Record<string, string> = {
   courtship: "Balz und Paarung",
@@ -58,10 +60,26 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function SpeciesDetailPage({ params }: PageProps) {
+export default async function SpeciesDetailPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
   const species = await catalogApi.getSpeciesBySlug(slug);
   if (!species || species.status !== "published") notFound();
+  const requestedLayout = process.env.NODE_ENV === "development" ? (await searchParams).portrait : undefined;
+  const layout = requestedLayout === "compact" || requestedLayout === "cover" ? requestedLayout : "fullbleed";
+  const taxonomy = [
+    { label: "Klasse", common: species.taxonomy.classCommon, scientific: species.taxonomy.classScientific },
+    { label: "Ordnung", common: species.taxonomy.orderCommon, scientific: species.taxonomy.orderScientific },
+    { label: "Familie", common: species.taxonomy.familyCommon, scientific: species.taxonomy.familyScientific }
+  ].filter(({ common, scientific }) => common?.trim() || scientific?.trim());
+  const attributes = species.attributes.filter((attribute) => attribute.value?.trim());
+  const hasLifecycle = Boolean(species.lifecyclePhases.length || species.lifecycleImage);
+  const hasPlanning = Boolean(species.plants.length || species.habitats.length);
+  const sectionIds = [
+    ...(attributes.length ? ["characteristics"] : []),
+    ...(hasLifecycle ? ["lifecycle"] : []),
+    ...(hasPlanning ? ["planning"] : [])
+  ];
+
 
   return (
     <main>
@@ -79,56 +97,59 @@ export default async function SpeciesDetailPage({ params }: PageProps) {
           })
         }}
       />
-      <div className="page-shell">
+      <div className="page-shell" data-species-layout={layout}>
         <SiteHeader />
-        <div className="breadcrumb">
-          <Link href="/species"><ArrowLeft size={16} /> Alle Arten</Link>
-          <span>Artenportrait</span>
-        </div>
+        <article className="species-portrait">
+          <div className="breadcrumb">
+            <Link href="/species"><ArrowLeft size={16} /> Alle Arten</Link>
+            <span>Artenportrait</span>
+          </div>
 
-        <article>
-          <section className="portrait-hero">
-            <div className="portrait-image">
-              <Image src={species.image.url} unoptimized={species.image.url.startsWith("/catalog/species-portraits/")} alt={species.image.alt} fill priority sizes="(max-width: 820px) 92vw, 46vw" />
-              <p>{species.image.attribution}</p>
-            </div>
+          <section className="portrait-hero" data-portrait-layout={layout}>
+            <figure className="portrait-image">
+              <ZoomableImage src={species.image.url} alt={species.image.alt} attribution={species.image.attribution}
+                label={`Foto von ${species.commonName} vergrößern`}
+                focalPoint={speciesPortraitFocus(species.slug, "detail")}
+                mobileFocalPoint={layout === "fullbleed" ? speciesPortraitFocus(species.slug, "fullbleed") : undefined}
+                unoptimized={species.image.url.startsWith("/catalog/species-portraits/")}
+                priority sizes="(max-width: 760px) 100vw, 46vw" />
+              <ImageCredit attribution={species.image.attribution} />
+            </figure>
             <div className="portrait-heading">
-              <div className="taxonomy-pills">
-                <span>{species.taxonomy.classCommon}</span>
-                <span>{species.taxonomy.orderCommon}</span>
-                <span>{species.taxonomy.familyCommon}</span>
+              {taxonomy.some(({ common }) => common?.trim()) && <div className="taxonomy-pills">
+                {taxonomy.filter(({ common }) => common?.trim()).map(({ label, common }) => <span key={label}>{common}</span>)}
+              </div>}
+              <div className="portrait-identity">
+                <EditorialEyebrow>Artenportrait</EditorialEyebrow>
+                <h1>{species.commonName}</h1>
+                <p className="portrait-scientific">{species.scientificName}</p>
               </div>
-              <EditorialEyebrow>Artenportrait</EditorialEyebrow>
-              <h1>{species.commonName}</h1>
-              <p className="portrait-scientific">{species.scientificName}</p>
-              {species.alternativeName && <p className="alternative">Auch bekannt als {species.alternativeName}</p>}
-              <p className="portrait-teaser">{species.teaser}</p>
-              <EditorialFactList
-                className="taxonomy-list"
-                items={[
-                  { label: "Klasse", value: <>{species.taxonomy.classCommon} <i>{species.taxonomy.classScientific}</i></> },
-                  { label: "Ordnung", value: <>{species.taxonomy.orderCommon} <i>{species.taxonomy.orderScientific}</i></> },
-                  { label: "Familie", value: <>{species.taxonomy.familyCommon} <i>{species.taxonomy.familyScientific}</i></> }
-                ]}
-              />
+              <div className="portrait-description">
+                {species.alternativeName?.trim() && <p className="alternative">Auch bekannt als {species.alternativeName}</p>}
+                {species.teaser?.trim() && <p className="portrait-teaser">{species.teaser}</p>}
+                <EditorialFactList className="taxonomy-list" items={taxonomy.map(({ label, common, scientific }) => ({
+                  label, value: <>{common} <i>{scientific}</i></>
+                }))} />
+              </div>
             </div>
           </section>
 
-          <SpeciesPortraitNav
+          {sectionIds.length > 0 && <SpeciesPortraitNav
+            sectionIds={sectionIds}
             commonName={species.commonName}
             scientificName={species.scientificName}
             image={species.image}
-          />
+          />}
 
-          <section className="portrait-section" id="characteristics">
+          {attributes.length > 0 && <section className="portrait-section" id="characteristics">
             <div className="portrait-section-title">
               <p className="eyebrow">01 · Art verstehen</p>
-              <h2>Kurzcharakteristik</h2>
+              <h2 className="portrait-compound-title">Kurz&shy;charakteristik</h2>
             </div>
-            <SpeciesAttributeBrowser attributes={species.attributes} />
-          </section>
+            <SpeciesAttributeBrowser attributes={attributes} />
+          </section>}
 
-          <section className="lifecycle-section" id="lifecycle">
+          {hasLifecycle && <section className="lifecycle-section" id="lifecycle">
             <div className="portrait-section-title">
               <p className="eyebrow">02 · Im Jahresverlauf</p>
               <h2>Lebenszyklus</h2>
@@ -137,16 +158,21 @@ export default async function SpeciesDetailPage({ params }: PageProps) {
                 besonders sensibel geplant wird.
               </p>
             </div>
-            {species.lifecyclePhases.length ? <LifecycleDiagram phases={species.lifecyclePhases} phaseDetails={lifecyclePhaseDetails(species.lifecyclePhases, species.attributes)} fallbackAlt={species.lifecycleImage.alt} /> : <div className="lifecycle-image"><Image src={species.lifecycleImage.url} alt={species.lifecycleImage.alt} fill sizes="(max-width: 820px) 90vw, 44vw" /></div>}
-          </section>
+            {species.lifecyclePhases.length ? <LifecycleDiagram phases={species.lifecyclePhases} phaseDetails={lifecyclePhaseDetails(species.lifecyclePhases, attributes)} fallbackAlt="Lebenszyklus" /> :
+              species.lifecycleImage && <figure className="lifecycle-image">
+                <ZoomableImage src={species.lifecycleImage.url} alt={species.lifecycleImage.alt} attribution={species.lifecycleImage.attribution}
+                  label="Lebenszyklusgrafik vergrößern" sizes="(max-width: 820px) 90vw, 44vw" />
+                <ImageCredit attribution={species.lifecycleImage.attribution} />
+              </figure>}
+          </section>}
 
-          <section className="planning-section" id="planning">
+          {hasPlanning && <section className="planning-section" id="planning">
             <div className="portrait-section-title">
               <p className="eyebrow">03 · In den Entwurf übersetzen</p>
-              <h2>Planungsbausteine für den {species.commonName}</h2>
+              <h2 className="portrait-compound-title">Planungs&shy;bausteine</h2>
             </div>
             <SpeciesPlanningBrowser plants={species.plants} habitats={species.habitats} />
-          </section>
+          </section>}
 
           <section className="portrait-cta">
             <div>
