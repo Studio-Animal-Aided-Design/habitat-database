@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import path from "node:path";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
+import { studioLegalLinks } from "./src/lib/studio-legal-links";
 import { resolveDesignVariant } from "./design.config";
 
 const workspaceRoot = path.join(process.cwd(), "../..");
@@ -15,6 +16,11 @@ export default function nextConfig(phase: string): NextConfig {
     webpack(config) {
       config.resolve.alias["@aad/design-styles.css"] = path.join(process.cwd(), "src/styles", `${design}.css`);
       return config;
+    },
+    async redirects() {
+      return Object.entries(studioLegalLinks).map(([route, destination]) => ({
+        source: `/${route}`, destination, permanent: true
+      }));
     },
     images: {
       remotePatterns: [
