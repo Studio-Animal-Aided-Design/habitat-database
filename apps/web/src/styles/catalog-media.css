@@ -381,6 +381,13 @@ body:has(.media-dialog[open]) { overflow: hidden; }
   hyphens: auto;
 }
 
+.portrait-section-title:has(> .portrait-compound-title) { container-type: inline-size; }
+.portrait-section-title h2.portrait-compound-title {
+  font-size: min(clamp(2.25rem, 3.6vw, 3.5rem), 14cqi);
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+
 .attribute-browser, .attribute-categories, .attribute-category, .attribute-groups,
 .planning-browser, .portrait-section-title, .catalog-toolbar :is(input, select) {
   min-width: 0;

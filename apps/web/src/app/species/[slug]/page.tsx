@@ -144,7 +144,7 @@ export default async function SpeciesDetailPage({ params, searchParams }: PagePr
           {attributes.length > 0 && <section className="portrait-section" id="characteristics">
             <div className="portrait-section-title">
               <p className="eyebrow">01 · Art verstehen</p>
-              <h2>Kurzcharakteristik</h2>
+              <h2 className="portrait-compound-title">Kurz&shy;charakteristik</h2>
             </div>
             <SpeciesAttributeBrowser attributes={attributes} />
           </section>}
@@ -169,7 +169,7 @@ export default async function SpeciesDetailPage({ params, searchParams }: PagePr
           {hasPlanning && <section className="planning-section" id="planning">
             <div className="portrait-section-title">
               <p className="eyebrow">03 · In den Entwurf übersetzen</p>
-              <h2>Planungsbausteine für den {species.commonName}</h2>
+              <h2 className="portrait-compound-title">Planungs&shy;bausteine</h2>
             </div>
             <SpeciesPlanningBrowser plants={species.plants} habitats={species.habitats} />
           </section>}
