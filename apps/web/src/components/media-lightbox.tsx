@@ -5,12 +5,13 @@ import { ImageCredit } from "./image-credit";
 import { Maximize2, X } from "lucide-react";
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
-export function MediaLightbox({ label, children, trigger, className, credit }: {
+export function MediaLightbox({ label, children, trigger, className, credit, lightBackground }: {
   label: string;
   children: ReactNode;
   credit?: ReactNode;
   trigger?: ReactNode;
   className?: string;
+  lightBackground?: boolean;
 }) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -22,7 +23,7 @@ export function MediaLightbox({ label, children, trigger, className, credit }: {
       onClick={() => { dialog.current?.showModal(); setOpen(true); }}>
       {trigger ?? <><Maximize2 size={18} aria-hidden="true" /> Vergrößern</>}
     </button>
-    <dialog ref={dialog} className="media-dialog" aria-labelledby={titleId}
+    <dialog ref={dialog} className={lightBackground ? "media-dialog media-dialog-light" : "media-dialog"} aria-labelledby={titleId}
       onClose={() => { setOpen(false); opener.current?.focus(); }}
       onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
       <div className="media-dialog-content">
@@ -37,19 +38,18 @@ export function MediaLightbox({ label, children, trigger, className, credit }: {
   </>;
 }
 
-export function ZoomableImage({ src, alt, label, focalPoint, mobileFocalPoint, children, attribution, unoptimized, ...props }:
+export function ZoomableImage({ src, alt, label, focalPoint, mobileFocalPoint, attribution, unoptimized, lightBackground, ...props }:
   Pick<ImageProps, "src" | "alt" | "sizes" | "priority" | "unoptimized"> & {
     label: string;
     focalPoint?: string;
     mobileFocalPoint?: string;
     attribution?: string;
-    children?: ReactNode;
+    lightBackground?: boolean;
   }) {
-  return <MediaLightbox label={label} className="media-image-trigger" credit={<ImageCredit attribution={attribution} as="footer" />}
+  return <MediaLightbox label={label} className="media-image-trigger" lightBackground={lightBackground} credit={<ImageCredit attribution={attribution} as="footer" />}
     trigger={<>
       <Image src={src} alt={alt} fill unoptimized={unoptimized}
         style={{ "--media-focus": focalPoint, "--media-focus-mobile": mobileFocalPoint } as CSSProperties} {...props} />
-      {children}
       <span className="media-zoom-icon" aria-hidden="true"><Maximize2 size={18} /></span>
     </>}>
     <button type="button" className="media-dialog-image" aria-label="Bild antippen oder anklicken, um das Vollbild zu schließen"

@@ -1,4 +1,4 @@
-import { ZoomableImage } from "./media-lightbox";
+import Image from "next/image";
 import Link from "next/link";
 import { Building2, Leaf } from "lucide-react";
 import { EditorialActionLink, EditorialEyebrow } from "@/components/editorial-primitives";
@@ -17,11 +17,11 @@ export function CatalogEntityCard(props: PlantCardProps | HabitatCardProps) {
   return (
     <article className={`entity-card ${isPlant ? "plant-card" : "habitat-card"}`}>
       {props.kind === "habitat" && props.item.image ? (
-        <div className="entity-visual">
-          <ZoomableImage src={props.item.image.url} alt={props.item.image.alt} attribution={props.item.image.attribution}
-            label={`Bild von ${title} vergrößern`} priority={props.priority} sizes="(max-width: 720px) 92vw, 31vw" />
+        <Link className="entity-visual" href={href} aria-label={`${title} öffnen`}>
+          <Image src={props.item.image.url} alt={props.item.image.alt} fill
+            priority={props.priority} sizes="(max-width: 720px) 92vw, 31vw" />
           <span><Building2 size={14} />{label}</span>
-        </div>
+        </Link>
       ) : (
         <Link className="entity-visual" href={href} aria-label={`${title} öffnen`}>
           <div className={`botanical-mark ${isPlant ? "botanical-mark-plant" : "botanical-mark-habitat"}`} aria-hidden="true">

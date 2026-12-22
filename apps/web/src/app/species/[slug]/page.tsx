@@ -65,7 +65,7 @@ export default async function SpeciesDetailPage({ params, searchParams }: PagePr
   const species = await catalogApi.getSpeciesBySlug(slug);
   if (!species || species.status !== "published") notFound();
   const requestedLayout = process.env.NODE_ENV === "development" ? (await searchParams).portrait : undefined;
-  const layout = requestedLayout === "compact" || requestedLayout === "fullbleed" ? requestedLayout : "cover";
+  const layout = requestedLayout === "compact" || requestedLayout === "cover" ? requestedLayout : "fullbleed";
   const taxonomy = [
     { label: "Klasse", common: species.taxonomy.classCommon, scientific: species.taxonomy.classScientific },
     { label: "Ordnung", common: species.taxonomy.orderCommon, scientific: species.taxonomy.orderScientific },

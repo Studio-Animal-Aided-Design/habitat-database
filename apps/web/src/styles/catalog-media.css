@@ -148,6 +148,8 @@
 }
 
 .media-dialog::backdrop { background: #0e1915; }
+.media-dialog-light { background: #e5f2e9; color: #10261f; }
+.media-dialog-light::backdrop { background: #e5f2e9; }
 body:has(.media-dialog[open]) { overflow: hidden; }
 
 .media-dialog-content {
@@ -200,6 +202,8 @@ body:has(.media-dialog[open]) { overflow: hidden; }
   background: transparent;
   text-align: center;
 }
+.media-dialog-light .media-dialog-close { color: #fff; }
+.media-dialog-light .image-credit { color: inherit; border-color: #10261f40; }
 .media-dialog-wheel { display: grid; place-items: center; }
 .media-dialog-wheel .lifecycle-wheel {
   display: block;

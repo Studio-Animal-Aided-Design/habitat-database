@@ -48,7 +48,7 @@ export default async function HabitatDetailPage({ params }: PageProps) {
           <section className="entity-detail-hero habitat-detail-hero" data-has-image={Boolean(habitat.image)}>
             {habitat.image && <figure className="habitat-detail-image">
               <ZoomableImage src={habitat.image.url} alt={habitat.image.alt} attribution={habitat.image.attribution}
-                label={`Bild von ${habitat.name} vergrößern`} priority sizes="(max-width: 900px) 92vw, 48vw" />
+                label={`Bild von ${habitat.name} vergrößern`} lightBackground priority sizes="(max-width: 900px) 92vw, 48vw" />
               <ImageCredit attribution={habitat.image.attribution} />
             </figure>}
             <div className="entity-detail-heading">
